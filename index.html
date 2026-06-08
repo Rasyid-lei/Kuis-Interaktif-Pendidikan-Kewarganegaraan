@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kuis SPGK4203 - Mode Gelap & Evaluasi Langsung</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-background-tertiary: #121212; 
+  --color-background-primary: #1E1E1E;  
+  --color-background-secondary: #2C2C2C; 
+  
+  --color-border-primary: #4DABF7; 
+  --color-border-secondary: #555555;
+  --color-border-tertiary: #333333;
+  
+  --color-text-primary: #F8F9FA; 
+  --color-text-secondary: #ADB5BD; 
+  --color-text-tertiary: #868E96;  
+  
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0; -webkit-tap-highlight-color: transparent;}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary); color: var(--color-text-primary);}
+.quiz-wrap{min-height:100vh;background:var(--color-background-tertiary); padding-bottom: 20px;}
+
+/* Layar Mulai */
+.start-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem}
+.start-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-xl);padding:2.5rem 1.5rem;max-width:420px;width:100%;text-align:center;box-shadow: 0 4px 20px rgba(0,0,0,0.5)}
+.start-icon{font-size:48px;margin-bottom:1rem;color: var(--color-text-secondary);}
+.start-title{font-size:22px;font-weight:600;color:var(--color-text-primary);margin-bottom:8px}
+.start-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem;line-height:1.6}
+.pill{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--color-background-secondary);border:1px solid var(--color-border-tertiary);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+
+/* Tombol Global */
+.btn-primary{display:flex;justify-content:center;align-items:center;width:100%;padding:14px;background:#4DABF7;color:#121212;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:600;cursor:pointer;transition:opacity 0.15s; margin-bottom: 10px;}
+.btn-primary:hover{opacity:0.85}
+.btn-secondary{display:flex;justify-content:center;align-items:center;width:100%;padding:14px;background:var(--color-background-secondary);color:var(--color-text-primary);border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;transition:background 0.15s;}
+.btn-secondary:hover{background:var(--color-background-tertiary)}
+
+/* Header Kuis */
+.quiz-header{background:var(--color-background-primary);border-bottom:1px solid var(--color-border-tertiary);padding:14px 16px;position:sticky;top:0;z-index:10}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;max-width:680px;margin-left:auto;margin-right:auto;}
+.hdr-info{font-size:13px;color:var(--color-text-secondary)}
+.hdr-info b{color:var(--color-text-primary);font-weight:600}
+.submit-btn{padding:8px 14px;background:var(--color-text-primary);color:var(--color-background-tertiary);border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:background 0.15s}
+.submit-btn:hover{background:var(--color-text-secondary)}
+.submit-btn.done{background:#51CF66;color:#121212}
+.prog-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden;max-width:680px;margin:0 auto;}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.3s;background:#4DABF7}
+.prog-fill.done{background:#51CF66}
+
+/* Area Soal */
+.quiz-body{padding:20px 16px 140px;max-width:680px;margin:0 auto}
+.q-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:20px;margin-bottom:16px}
+.q-num{font-size:12px;font-weight:600;color:#4DABF7;letter-spacing:0.5px;margin-bottom:10px;text-transform:uppercase}
+.q-text{font-size:15px;color:var(--color-text-primary);line-height:1.7;font-weight:400}
+
+/* Pilihan Jawaban */
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt-btn{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--border-radius-md);border:1px solid var(--color-border-tertiary);background:var(--color-background-primary);cursor:pointer;text-align:left;transition:all 0.2s;width:100%}
+.opt-btn:hover:not(.is-disabled):not(.is-correct):not(.is-wrong){border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.opt-label{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:13px;font-weight:600;flex-shrink:0;transition:all 0.2s}
+.opt-text{font-size:14.5px;color:var(--color-text-primary);line-height:1.5;padding-top:3px}
+
+/* Evaluasi Langsung */
+.opt-btn.is-correct{border-color:#51CF66;background:rgba(81, 207, 102, 0.05);cursor:default}
+.opt-btn.is-wrong{border-color:#FA5252;background:rgba(250, 82, 82, 0.05);cursor:default}
+.opt-btn.is-disabled{opacity:0.4;cursor:default}
+.opt-btn.is-correct .opt-label{background:#51CF66;color:#121212}
+.opt-btn.is-wrong .opt-label{background:#FA5252;color:#121212}
+.rev-tag{font-size:12px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:4px}
+.rev-tag.correct{color:#51CF66}
+.rev-tag.wrong{color:#FA5252}
+
+/* Kotak Penjelasan */
+.explanation-box{margin-top:16px;padding:16px 18px;border-radius:var(--border-radius-md);background:rgba(77, 171, 247, 0.08);border:1px solid var(--color-border-primary);animation:fadeIn 0.3s ease}
+.explanation-title{font-size:14px;font-weight:600;color:#4DABF7;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.explanation-box p{font-size:14px;color:var(--color-text-primary);line-height:1.6}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Navigasi Bawah */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--color-background-primary);border-top:1px solid var(--color-border-tertiary);padding:12px 16px;z-index:10}
+.nav-inner{max-width:680px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nav-btn{padding:10px 16px;border-radius:var(--border-radius-md);border:1px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:14px;font-weight:500;cursor:pointer;transition:background 0.12s}
+.nav-btn:hover{background:var(--color-border-tertiary)}
+.nav-btn:disabled{opacity:0.4;cursor:default}
+
+/* Mini Navigasi (Nomor Soal) */
+.mini-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;overflow-x:auto;padding-bottom:4px}
+.mn-dot{width:28px;height:28px;border-radius:6px;border:1px solid var(--color-border-tertiary);background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:11px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0}
+.mn-dot.correct-dot { background: rgba(81, 207, 102, 0.15); border-color: #51CF66; color: #51CF66; }
+.mn-dot.wrong-dot { background: rgba(250, 82, 82, 0.15); border-color: #FA5252; color: #FA5252; }
+.mn-dot.cur:not(.correct-dot):not(.wrong-dot) {background:#4DABF7;border-color:#4DABF7;color:#121212}
+.mn-dot.cur.correct-dot, .mn-dot.cur.wrong-dot { border-width: 2px; }
+
+/* Hasil Kuis */
+.result-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem}
+.result-card{background:var(--color-background-primary);border:1px solid var(--color-border-tertiary);border-radius:var(--border-radius-xl);padding:2.5rem 1.5rem;max-width:420px;width:100%;text-align:center}
+.score-big{font-size:80px;font-weight:600;line-height:1;margin-bottom:8px}
+.score-label{font-size:14px;color:var(--color-text-tertiary);margin-bottom:1.5rem}
+.grade-label{font-size:16px;font-weight:600;margin-bottom:2rem}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:2rem}
+.stat-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:16px 10px; border:1px solid var(--color-border-tertiary)}
+.stat-n{font-size:24px;font-weight:600}
+.stat-l{font-size:12px;color:var(--color-text-secondary);margin-top:6px;display:flex;align-items:center;justify-content:center;gap:4px}
+.stat-box.correct .stat-n{color:#51CF66}
+.stat-box.wrong .stat-n{color:#FA5252}
+.stat-box.skip .stat-n{color:var(--color-text-tertiary)}
+
+/* Responsif untuk Layar HP yang sangat kecil */
+@media(max-width:480px){
+  .mn-dot{width:24px;height:24px;font-size:10px}
+  .nav-btn{padding:8px 12px;font-size:13px}
+  .opt-btn{padding:12px}
+  .q-text{font-size: 14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+const LABELS=["A","B","C","D"];
+const Q=[
+// Lihat pada soal ID 1, 2, dan 3. Saya menambahkan format: exp: "Teks penjelasan disini".
+{id:1,q:"Alat penilaian pengamatan yang dapat digunakan untuk menilai hasil belajar afektif dan psikomotorik dari siswa, diantaranya adalah ....",opts:["Kuesioner","Inventories","Wawancara","Daftar cocok"],ans:3, exp:"<b>Daftar cocok (checklist)</b> sangat efektif digunakan oleh guru sebagai alat pengamatan terstruktur. Format ini memungkinkan pengamat untuk secara cepat mencatat muncul atau tidaknya suatu perilaku spesifik (baik itu sikap/afektif maupun keterampilan fisik/psikomotorik) pada diri siswa selama proses pembelajaran berlangsung."},
+{id:2,q:"Berikut ini adalah langkah-langkah dasar dalam menyusun classroom test seperti yang dikemukakan oleh Gronlund, kecuali ....",opts:["Building a table of specification","Selecting appropriate item test","Assembling the test","Evaluating the test"],ans:3, exp:"Menurut Gronlund, langkah menyusun tes meliputi: menentukan tujuan, menyusun kisi-kisi (table of specification), memilih tipe soal (selecting), dan merakit tes (assembling). <b>Evaluating the test</b> (mengevaluasi tes) bukan langkah 'menyusun', melainkan langkah yang dilakukan <i>setelah</i> tes selesai disusun dan diujicobakan."},
+{id:3,q:"Yang merupakan salah satu ciri pembelajaran terpadu pada mata pelajaran PKn adalah ....",opts:["Berpusat pada guru","Memberi pengalaman langsung kepada anak","Bersifat kaku","Hasil pembelajaran tidak dapat berkembang sesuai dengan kebutuhan"],ans:1, exp:"Salah satu esensi utama dari pembelajaran terpadu adalah pendekatannya yang berpusat pada siswa (student-centered), sehingga ciri paling menonjolnya adalah <b>memberikan pengalaman langsung (direct experience) kepada anak</b> agar pemahaman nilai-nilai PKn tertanam melalui praktik nyata, bukan sekadar hafalan teori."},
+{id:4,q:"Anak yang dalam melakukan tindakan moralnya didasarkan pada perasaan ingin disebut sebagai anak baik atau anak manis bila dikaitkan dengan tahap perkembangan moral menurut L. Kohlberg maka anak tersebut berada pada tahap....",opts:["Preconventional","Conventional","Posconventional","Sensorimotorik"],ans:1},
+{id:5,q:"Menurut pandangan dari Prof. Hayati Soedibyo, untuk menanggulangi keanekaragaman perlu diperhatikan hal-hal sebagai berikut, kecuali....",opts:["Bahwa Indonesia merupakan kepulauan yang luas sekali","Wilayah yang luas itu terdiri dari ribuan pulau dengan jumlah penduduk yang beraneka ragam","Keanekaragaman budaya dan bahasa setempat memiliki dasar budaya dan bahasa yang sama","Hukum nasional harus diberlakukan secara berbeda-beda menyesuaikan kondisi budayanya"],ans:3},
+{id:6,q:"Pasal 1 ayat 1 UUD 1945 membahas tentang....",opts:["Negara Indonesia ialah negara kesatuan yang berbentuk republik","Negara menghormati dan memelihara bahasa daerah sebagai kekayaan budaya nasional","Bendera negara Indonesia ialah Sang Merah Putih","Bahasa Negara ialah Bahasa Indonesia"],ans:0},
+{id:7,q:"Pengadilan yang bertugas dan berwenang memeriksa perkara di tingkat pertama antara orang-orang yang beragama Islam di bidang perkawinan, waris, wasiat, hibah, wakaf dan shodaqoh berdasarkan hukum Islam, adalah....",opts:["Peradilan agama","Peradilan militer","Peradilan tata usaha negara","Peradilan negeri"],ans:0},
+{id:8,q:"Tari Maengket berasal dari daerah....",opts:["Sulawesi Selatan","Sulawesi Utara","Sumatra Barat","Maluku"],ans:1},
+{id:9,q:"Latar belakang kemajemukan bangsa Indonesia ditinjau dari aspek sosiologis dan kultural, adalah....",opts:["Dampak teknologi manusia yang berkembang selama berabad-abad menghasilkan peradaban yang berbeda","Kondisi kepulauan di Indonesia yang berbeda-beda seperti perbedaan iklim dan curah hujan","Nenek moyang bangsa Indonesia berdatangan ke pulau yang ada di Indonesia dalam waktu yang cukup lama dan berbeda-beda, dalam perjalanannya mereka berupaya mempertahankan diri dan menyesuaikan dengan kondisi yang ada","Munculnya sistem pemerintahan kerajaan di setiap daerah"],ans:2},
+{id:10,q:"Pejabat yang diberi wewenang untuk bertindak sebagai penuntut umum serta melaksanakan keputusan pengadilan yang telah memperoleh kekuatan hukum tetap, yaitu....",opts:["Kepolisian","Kejaksaan","Kehakiman","Penasihat hukum"],ans:1},
+{id:11,q:"PKn merupakan pendidikan yang memungkinkan siswa mengetahui apa yang menjadi hak dan kewajibannya, adalah peran PKn sebagai pendidikan....",opts:["Kewarganegaraan","Hukum dan masyarakat","Politik","Nilai dan moral Pancasila"],ans:0},
+{id:12,q:"Di bawah ini merupakan model pembelajaran terpadu yang sering digunakan di SD, kecuali....",opts:["Fragmented","Webbed","Connected","Integrated"],ans:0},
+{id:13,q:"Kumpulan informasi yang tersusun dengan baik yang menggambarkan rencana kelas berkenaan dengan suatu isu kebijakan publik yang telah diputuskan untuk dikaji, dinamakan....",opts:["Kliping","Portofolio","Album","Laporan karya ilmiah"],ans:1},
+{id:14,q:"Mata pelajaran PPKn menurut versi kurikulum Tahun 1994 adalah gabungan antara bahan kajian ....",opts:["Pendidikan Pancasila dan Bahasa Indonesia","Pendidikan Pancasila dan Pendidikan Agama","Pendidikan Pancasila dan Pendidikan Kewarganegaraan","Bahasa Indonesia dan Pendidikan Kewarganegaraan"],ans:2},
+{id:15,q:"Penduduk Indonesia dari golongan Weddoid terdapat di daerah, kecuali....",opts:["Sakai","Mentawai","Enggano dan Tomuna","Aru"],ans:3},
+{id:16,q:"Yang menjadi tantangan dalam mengimplementasikan konsep pembelajaran terpadu di SD ....",opts:["Kurikulum yang fleksibel","Jam pelajaran yang terbatas","Buku pelajaran yang tidak memadai","Kemampuan profesional guru"],ans:3},
+{id:17,q:"Pasal UUD 1945 mengandung pernyataan tentang HAM, kecuali....",opts:["Segala warga negara bersamaan kedudukannya di dalam hukum dan pemerintahan","Tiap-tiap warga negara berhak atas pekerjaan dan penghidupan yang layak","Setiap warga negara berhak dan wajib ikut serta dalam upaya pembelaan negara","Setiap warga negara berhak atas pembuatan undang-undang atau peraturan yang akan diberlakukan"],ans:3},
+{id:18,q:"Pembelajaran tematik merupakan aplikasi pendekatan pembelajaran....",opts:["Integrated","Connected","Contextual","Fragmented"],ans:0},
+{id:19,q:"Upaya-upaya yang dilakukan dalam mewujudkan konsep ketahanan nasional, kecuali....",opts:["Tetap memungkinkan berjalannya pembangunan nasional yang selalu menuju ke tujuan yang ingin dicapai","Mempertahankan kemampuan dan ketangguhan suatu bangsa","Mempertahankan HANKAMNAS sebagai upaya rakyat semesta","Tetap mewujudkan kepulauan nusantara sebagai satu kesatuan pertahanan dan keamanan"],ans:2},
+{id:20,q:"Meskipun kita menganut paham kekeluargaan, namun hak-hak warga negara tetap perlu dicantumkan dalam UUD 1945 agar tidak melahirkan suatu negara kekuasaan, pendapat ini dikemukakan oleh....",opts:["Ir. Soekarno","Drs. Moh. Hatta","Prof. Soepomo","Ir. Muh Yamin"],ans:1},
+{id:21,q:"Pendekatan yang bertujuan menggugah perasaan dan emosi siswa dalam memahami, menghayati dan meyakini nilai, sedangkan pendekatan rasional bertujuan ....",opts:["Memberikan peranan kepada akal dalam memahami dan menerima kebenaran nilai tersebut","Membekali siswa dengan pengetahuan dan keterampilan","Mengembangkan sikap hormati-menghormati","Mengakui persamaan hak dan derajat"],ans:0},
+{id:22,q:"Keanekaragaman budaya merupakan kekayaan bangsa yang harus dipelihara, merupakan nilai cinta tanah air ditinjau dari aspek tingkah laku yaitu aspek....",opts:["Sosial","Budaya dan adat istiadat","Hankamnas","Politik"],ans:1},
+{id:23,q:"Apabila negara dalam ancaman bahaya, kesadaran warga negara terhadap negara adalah....",opts:["Lebih baik menyerah sebelum jatuh korban yang banyak","Meminta PBB mengadakan perundingan","Rela berkorban membela negara sampai titik darah penghabisan","Mencari perlindungan kepada negara-negara besar"],ans:2},
+{id:24,q:"Rutin mendonorkan darah, perbuatan tersebut sesuai dengan sila kemanusiaan yang adil dan beradab terutama pada butir ....",opts:["Gemar melakukan kegiatan kemanusiaan","Menjunjung tinggi nilai-nilai kemanusiaan","Saling mencintai sesama manusia","Tenggang rasa dan tepa seliro"],ans:0},
+{id:25,q:"Pandangan Torres bahwa demokrasi merupakan suatu landasan pelaksanaan kekuasaan tertinggi di tangan rakyat disebut....",opts:["Aristotelian theory","Medieval theory","Contemporary doctrine of democracy","Actually doctrine of democracy"],ans:2},
+{id:26,q:"Untuk melaksanakan fungsi Komnas HAM dalam mediasi, menurut Pasal 89 Komnas HAM bertugas dan berwenang melakukan....",opts:["Pengamatan pelaksanaan HAM dan penyusunan laporan hasil pengamatan tersebut","Penyelesaian perkara melalui cara konsultasi, negosiasi, mediasi, konsolidasi, dan penilaian ahli","Pemberian saran kepada para pihak untuk menyelesaikan sengketa melalui pengadilan","Penyampaian rekomendasi atas suatu kasus pelanggaran HAM kepada Pemerintah"],ans:1},
+{id:27,q:"Ernest Renant berpendapat bahwa bangsa terbentuk karena....",opts:["Keinginan untuk menonjol di antara bangsa-bangsa lain","Sekelompok manusia yang mempunyai persamaan karakter","Adanya keinginan untuk hidup bersama dengan perasaan setia kawan","Adanya hasrat bersatu untuk kesatuan antara manusia dan tempat tinggal"],ans:2},
+{id:28,q:"Nasionalisme adalah suatu kepercayaan yang dimiliki oleh sebagian besar individu di mana mereka menyatakan rasa kebangsaan sebagai perasaan memiliki secara bersama di dalam suatu bangsa. Merupakan pandangan dari....",opts:["Joseph Ernest Renant","Otto Bauar","Louis Snyder","L. Stoddard"],ans:2},
+{id:29,q:"Menurut Lukman Soetrisno, suatu pembangunan telah melaksanakan HAM apabila menunjukkan adanya ciri-ciri sebagai berikut, kecuali....",opts:["Dalam bidang politik berupa kemauan mengakui pluralisme pendapat","Dalam bidang sosial berupa perlakuan yang sama oleh hukum antara wong cilik dan priyayi","Dalam bidang ekonomi yaitu dengan tidak adanya monopoli","Dalam bidang militer bahwa rakyat harus tunduk pada kekuatan militer negara"],ans:3},
+{id:30,q:"Pasal 362 KUHP menyatakan barang siapa mengambil sesuatu seluruhnya atau sebagian kepunyaan orang lain dengan maksud untuk dimiliki secara melawan hukum, diancam karena pencurian dengan....",opts:["Pidana penjara atau denda","Pidana penjara","Denda","Perampasan dan denda"],ans:0},
+{id:31,q:"Menurut Dr. Mr. Kirch, bahwa hukum adalah....",opts:["Suatu gejala pergaulan hidup yang bergolak terus menerus dalam keadaan bentur membentur tanpa henti dengan gejala lainnya","Sulit untuk membuat definisi tentang hukum yang memuaskan masyarakat","Pikiran/anggapan orang tentang adil dan tidak adil","Peraturan tentang perbuatan moral yang menjamin keadilan"],ans:0},
+{id:32,q:"Pengetahuan, skill, perilaku warga negara yang demokratis tidak akan terjadi dengan sendirinya, tetapi harus diajarkan kepada generasi penerus merupakan pandangan dari....",opts:["Gandal dan Finn","Sumantri","Ahmad Sanusi","Thomas Jefferson"],ans:0},
+{id:33,q:"Strategi pengembangan sikap demokratis melalui pertemuan kelas guna membahas berita aktual yang ada di media massa merupakan strategi....",opts:["Pertemuan kelas berita baru","Cambuk bersiklus","Waktu untuk penghargaan","Pertemuan perumusan tujuan"],ans:0},
+{id:34,q:"Menurut Kansil, peraturan hidup yang timbul dari pergaulan segolongan manusia dan ditaati sebagai pedoman tingkah laku terhadap manusia di sekitarnya, merupakan norma....",opts:["Kesopanan","Kesusilaan","Adat","Hukum"],ans:0},
+{id:35,q:"Kelompok portofolio yang mengembangkan kebijakan publik yang akan didukung oleh seluruh kelas, adalah....",opts:["Kelompok portofolio satu","Kelompok portofolio dua","Kelompok portofolio tiga","Kelompok portofolio empat"],ans:2},
+{id:36,q:"Pendidikan nilai moral berpijak pada teori Piaget dan Kohlberg yang menitik beratkan pada....",opts:["Penalaran moral","Perilaku moral","Sikap moral","Berpikir kritis"],ans:0},
+{id:37,q:"Menurut Piaget, tahapan pada domain pelaksanaan aturan pada usia 10-12 tahun akan berperilaku, yaitu....",opts:["Aturan dilakukan sebagai hal yang hanya bersifat motorik","Aturan dilakukan sebagai perilaku yang lebih berorientasi pada diri sendiri","Pada usia ini aturan diterima sebagai perwujudan dari kesepakatan","Aturan diterima sebagai ketentuan yang sudah dihimpun"],ans:2},
+{id:38,q:"Tahap-tahap penyajian portofolio, meliputi....",opts:["Persiapan, pelaksanaan, dan refleksi","Pembukaan, pelaksanaan, dan penutupan","Mukadimah, kegiatan inti, dan kegiatan penutup","Pembukaan, kegiatan inti, dan refleksi"],ans:0},
+{id:39,q:"Pembelajaran nilai dan moral dalam PKn dituntut harus berpikir kritis, artinya ....",opts:["Proses psikologis untuk memberikan penilaian terhadap suatu objek atau fenomena dengan informasi yang akurat dan otentik","Proses psikologis untuk memahami sesuatu objek dengan logika","Proses psikologis untuk menghasilkan suatu cara atau proses baru","Proses psikologis untuk mampu mempengaruhi pikiran orang lain"],ans:0},
+{id:40,q:"Potensi dasar mental manusia yang dapat dikembangkan menurut Nursid, salah satunya adalah dorongan ingin tahu yang sering disebut dengan istilah....",opts:["Sense of interest","Sense of curiosity","Sense of reality","Sense of inquiry"],ans:1},
+{id:41,q:"Setiap warga negara mampu mencari serta menggunakan informasi maka akan memperoleh kemanfaatan, kecuali....",opts:["Memperluas wawasan pemikirannya","Membentuk individu yang liberalis tanpa tergantung pada orang lain dan masyarakat sekitarnya","Meningkatkan keterampilan mengambil keputusan (decision making)","Mendorong karakter warga negara yang cerdas, bertanggung jawab, dan berpartisipasi"],ans:1},
+{id:42,q:"Secara konseptual 'value education' berarti pendidikan ....",opts:["Nilai","Moral","Etis","Pancasila"],ans:0},
+{id:43,q:"Keberhasilan meraih kemerdekaan bangsa Indonesia sebagai rahmat Allah ditegaskan dalam....",opts:["Pasal 29 (1) UUD 1945","Sila 1 Pancasila","Pasal 29 (2) UUD 1945","Pembukaan UUD 1945 alinea ke-3"],ans:3},
+{id:44,q:"Beberapa prinsip penilaian yang harus diketahui oleh setiap pendidik untuk menghasilkan penilaian yang adil antara lain adalah ....",opts:["Subjektif","Obyektif","Positif","Negatif"],ans:1},
+{id:45,q:"Sistem tata kehidupan bernegara yang mengutamakan pola hubungan antara pemerintah dan yang diperintah adalah sistem ....",opts:["Ideologis","Personal","Kelembagaan","Kewilayahan"],ans:1},
+{id:46,q:"Sebagai warga negara dalam melaksanakan tanggung jawab harus memperhatikan....",opts:["Aturan-aturan yang berlaku","Kepentingan pribadi","Kepentingan golongan tertentu","Keuntungan dan kerugian yang akan diperoleh"],ans:0},
+{id:47,q:"Tuntutan pedagogis memerlukan persiapan mental, profesionalitas, dan hubungan sosial guru dengan murid yang kohesif. Untuk itu, guru seyogianya....",opts:["Mau memberi contoh dan menjadi contoh","Mampu memberi contoh dan menjadi contoh","Kadang-kadang memberi contoh dan menjadi contoh","Sering memberi contoh dan menjadi contoh"],ans:1},
+{id:48,q:"Pembelajaran di kelas I sampai dengan kelas III dilaksanakan melalui pendekatan....",opts:["Tematik","Mata pelajaran","Satuan pendidikan","Jenjang pendidikan"],ans:0},
+{id:49,q:"Model pembelajaran portofolio diadopsi dari model pembelajaran yang bernama....",opts:["Portofolio model of learning","We the people project citizen","Learning for democratic teaching models","We the model of democratic teaching"],ans:1},
+{id:50,q:"Arti yang tepat dari konsep apatisme, adalah....",opts:["Tidak punya minat atau perhatian terhadap orang lain, situasi maupun gejala","Perasaan yang menghayati tindakan dan motif orang lain dengan kecurigaan","Perasaan keterasingan seseorang dari politik","Perasaan kehilangan nilai dan ketiadaan arah"],ans:0},
+{id:51,q:"Berikut ini faktor-faktor yang perlu dipertimbangkan guru SD dalam penggunaan alat tes PKn SD dalam penilaian, kecuali ....",opts:["TIK","Keadaan murid","Karakteristik pengajaran","Keadaan guru"],ans:3},
+{id:52,q:"Dibawah ini merupakan ciri-ciri esai yaitu sebagai berikut, kecuali ..",opts:["Siswa menyusun dan menyatakan jawaban dengan kata-kata sendiri","Siswa menghabiskan sebagian waktu untuk berfikir dan menulis jawaban","Kualitas tes amat ditentukan oleh pemeriksa","Dalam menyatakan tugas siswa kurang jelas"],ans:3},
+{id:53,q:"Hakikat bidang studi PKN antara lain terletak pada guru SD untuk membimbing siswa dalam mencapai tujuan pembelajaran adalah berupa ....",opts:["Strategi pembelajaran","Metode pembelajaran","Teknik pembelajaran","Proses pembelajaran"],ans:3},
+{id:54,q:"Menurut Kohlberg, ciri utama moralitas pada tahap ini adalah bahwa sesuatu hal dipandang baik dengan pertimbangan untuk memenuhi anggapan orang lain baik atau buruk karena memang disepakati, merupakan ciri dari tahap....",opts:["Orientasi hukuman dan kepatuhan","Orientasi instrumen nisbi","Orientasi kesepakatan timbal balik","Orientasi hukum dan ketertiban"],ans:2},
+{id:55,q:"Berikut ini yang bukan merupakan pernyataan tentang perlunya membina dan melestarikan nilai-nilai luhur budaya daerah bagi pengembangan budaya bangsa....",opts:["Terhindarnya dari pengaruh bangsa asing yang tidak sesuai","Dapat melestarikan nilai-nilai budaya luhur bangsa Indonesia","Dapat mengembangkan budaya nasional bangsa Indonesia","Dapat mempertahankan jati diri bangsa Indonesia"],ans:0},
+{id:56,q:"Landasan hukum tentang Bhinneka Tunggal Ika terdapat dalam Pancasila sila....",opts:["Kedua: Kemanusiaan yang Adil dan Beradab","Ketiga: Persatuan Indonesia","Keempat: Kerakyatan yang dipimpin oleh hikmat kebijaksanaan","Kelima: Keadilan sosial bagi seluruh rakyat Indonesia"],ans:1},
+{id:57,q:"Pengadilan Banding yang mengadili lagi pada tingkat kedua suatu perkara perdata atau pidana yang telah diputuskan oleh pengadilan negeri adalah....",opts:["Pengadilan Negeri","Pengadilan Tinggi","Pengadilan Tingkat Kasasi","Pengadilan Tata Usaha Negara"],ans:1},
+{id:58,q:"Semua hasil karya manusia yang berdasarkan cipta, rasa, karsa, dan karya merupakan arti dari....",opts:["Kebudayaan","Masyarakat","Teknologi","Kesenian"],ans:0},
+{id:59,q:"Nenek moyang bangsa Indonesia berdatangan ke pulau yang ada di Indonesia dalam waktu yang cukup lama dan berbeda-beda, mereka berupaya mempertahankan diri sehingga berkembang sejalan dengan pengalaman, merupakan latar belakang kemajemukan ditinjau dari aspek....",opts:["Historis","Geografis","Sosiologi dan kultural","Politis"],ans:2},
+{id:60,q:"Kejaksaan Negeri daerah hukumnya meliputi....",opts:["Wilayah kecamatan","Wilayah kabupaten dan kotamadya","Wilayah propinsi","Wilayah negara"],ans:1},
+{id:61,q:"Mata pelajaran IPS dan PPKn di SD merupakan pengajaran yang terpadu mengingat...",opts:["Siswa SD belum bisa berpikir abstrak","Siswa SD masih berpikir secara sederhana","Guru SD pada umumnya guru kelas","Guru SD merupakan sumber belajar"],ans:0},
+{id:62,q:"Tema disiplin yang dijaringkan dengan disiplin diri sendiri, di rumah, di sekolah, dan di masyarakat, merupakan jaring laba-laba....",opts:["Antara mata pelajaran PKn dengan lingkungan kehidupan siswa","Antara mata pelajaran PKn","Antara mata pelajaran lain dengan PKn","Antara mata pelajaran PKn dengan IPS"],ans:0},
+{id:63,q:"Kesadaran akan adanya masalah yang mendesak untuk dipecahkan dapat muncul dari, kecuali....",opts:["Media massa","Informasi guru","Kelompok warga","Lembaga swadaya masyarakat"],ans:1},
+{id:64,q:"Bidang studi PKn sebelum menjadi mata pelajaran atau bidang studi seperti sekarang ini adalah bagian dari mata pelajaran....",opts:["PKn","PMP","IPS","IKn"],ans:2},
+{id:65,q:"Orang-orang Kubu, Sakai dan Mentawai, secara fisik termasuk dalam golongan...",opts:["Papua Melanesoid","Mongoloid","Weddoid","Negroid"],ans:2},
+{id:66,q:"Mata pelajaran PKn menurut kurikulum 1994 merupakan gabungan antara....",opts:["Pendidikan Pancasila dengan Pendidikan Agama","Pendidikan Pancasila dengan Pendidikan Kewarganegaraan","Pendidikan Pancasila dengan Bahasa Indonesia","Pendidikan Kewarganegaraan dengan Bahasa Indonesia"],ans:1},
+{id:67,q:"Setiap orang berhak atas status kewarganegaraan. Pernyataan ini merupakan rumusan jaminan HAM yang terdapat dalam pasal 28D khususnya ayat....",opts:["1","2","3","4"],ans:3},
+{id:68,q:"Pembelajaran tematik merupakan aplikasi pendekatan pembelajaran....",opts:["Integrated","Connected","Contextual","Fragmented"],ans:0},
+{id:69,q:"Ketahanan Nasional sangat erat keterkaitannya dengan pembangunan nasional, seperti dalam pernyataan berikut ....",opts:["Ketahanan nasional didasarkan pada pembangunan nasional","Ketahanan nasional adalah bagian dari pembangunan nasional","Pembangunan nasional merupakan dasar untuk mewujudkan ketahanan nasional","Berhasilnya pembangunan nasional akan meningkatkan ketahanan nasional"],ans:3},
+{id:70,q:"Undang-Undang Republik Indonesia tentang HAM adalah....",opts:["UU Nomor 39 Tahun 1999","UU Nomor 49 Tahun 1999","UU Nomor 59 Tahun 1999","UU Nomor 69 Tahun 1999"],ans:0},
+{id:71,q:"Untuk menjelaskan perbedaan antara pendekatan emosional dan pendekatan rasional dapat ditempuh guru dengan mengembangkan sikap ....",opts:["Kekeluargaan","Musyawarah","Tenggang rasa","Keikhlasan"],ans:1},
+{id:72,q:"Senantiasa bersikap positif terhadap isu yang merusak kehidupan bernegara; tidak turut serta dalam perbuatan destruktif; tidak membiarkan adanya pelanggaran, mengandung nilai....",opts:["Rasa memiliki","Setia","Rela berkorban","Pengabdian"],ans:0},
+{id:73,q:"Berdasarkan pasal 30 UUD 1945 usaha pembelaan negara menjadi tanggung jawab seluruh warga negara, hal tersebut berarti....",opts:["Warga negara ikut serta dalam membela negara","Hanya ABRI dan pemerintah saja yang bertanggungjawab","Yang membela negara adalah ABRI dan organisasi pertahanan wilayah","Membela negara adalah hak dan kewajiban setiap warga negara Indonesia"],ans:3},
+{id:74,q:"Aspek-aspek yang harus diperhatikan dalam menganalisis hubungan antar suku bangsa dan golongan: 1) sumber konflik dan potensi untuk toleransi, 2) sikap pandangan suku bangsa terhadap sesama suku bangsa, 3) kondisi masyarakat dimana pergaulan suku bangsa berlangsung. Dari pernyataan tersebut yang benar adalah....",opts:["Pernyataan 1 saja","Pernyataan 1 dan 2 saja","Pernyataan 2 dan 3 saja","Ketiganya benar (1, 2, dan 3)"],ans:3},
+{id:75,q:"Pandangan Torres tentang proses demokrasi dimana manusia sebagai makhluk yang mampu mengembangkan kekuasaan dan kemampuannya, disebut....",opts:["Protective democracy","Development democracy","Equilibrium democracy","Participatory democracy"],ans:1},
+{id:76,q:"Salah satu fungsi Komnas HAM dalam pengkajian dan penelitian adalah....",opts:["Studi kepustakaan, studi lapangan, dan studi banding ke negara lain mengenai HAM","Penyebarluasan wawasan mengenai HAM kepada masyarakat","Melakukan perdamaian kedua belah pihak yang bertikai","Meningkatkan upaya pencegahan dan penanggulangan segala bentuk kekerasan terhadap perempuan"],ans:0},
+{id:77,q:"Persatuan Indonesia atau nasionalisme Indonesia telah berhasil mengikat bangsa Indonesia untuk merebut, mempertahankan, dan mengisi kemerdekaan. Rintisan awal terbentuknya rasa persatuan Indonesia diwujudkan dalam....",opts:["Keputusan Kongres Pemuda Indonesia","Proklamasi Kemerdekaan Indonesia","Sila Persatuan Indonesia","Pembukaan UUD 1945 alinea ketiga"],ans:0},
+{id:78,q:"Berikut ini adalah unsur-unsur yang merupakan faktor-faktor penting bagi pembentukan bangsa Indonesia, antara lain berikut ini, kecuali....",opts:["Persamaan asal keturunan bangsa (etnik) dari rumpun bangsa Melayu","Persamaan pola kebudayaan sebagai suku bangsa petani dan pelaut","Persamaan keyakinan dalam beribadah yang merupakan keyakinan mayoritas bangsa Indonesia","Persamaan nasib baik kejayaan bersama maupun penderitaan bersama di bawah dominasi penjajah"],ans:2},
+{id:79,q:"Contoh dari hak atas kebebasan pribadi, adalah....",opts:["Memilih status kewarganegaraan","Persamaan di depan hukum","Perlindungan terhadap penyiksaan","Perlindungan dari eksploitasi pekerjaan"],ans:0},
+{id:80,q:"Barang siapa dengan maksud untuk menguntungkan diri sendiri atau orang lain secara melawan hukum, memaksa seseorang dengan kekerasan atau ancaman kekerasan... pernyataan tersebut terdapat dalam KUHP pasal....",opts:["368","355","378","365"],ans:0},
+{id:81,q:"Prof. Dr. Sudargo Gautama, SH. mengemukakan 3 ciri-ciri atau unsur-unsur dari negara hukum, yakni berikut ini, kecuali....",opts:["Terdapat pembatasan kekuatan negara terhadap perorangan","Asas legalitas","Pemisahan kekuasaan","Kekuatan ditangan eksekutif"],ans:3},
+{id:82,q:"Demokrasi tidak bisa mengajarkannya sendiri. Apabila kekuatan, kemanfaatan dan tanggung jawab demokrasi tidak dipahami dan dihayati dengan baik oleh warga negara, sukar diharapkan mereka mau berjuang untuk mempertahankannya, merupakan pandangan dari....",opts:["Gandal dan Finn","Somantri","Ahmad Sanusi","Winata Putra"],ans:0},
+{id:83,q:"Paradigma pendidikan demokrasi yang perlu dikembangkan dalam lingkungan sekolah adalah pendidikan demokrasi yang bersifat multidimensional. Sifat multidimensionalitasnya itu, antara lain terletak pada berikut ini, kecuali....",opts:["Pandangannya yang pluralistik-uniter (bermacam-macam, tetapi menyatu dalam pengertian Bhineka Tunggal Ika)","Sikapnya dalam menempatkan individu, negara, dan masyarakat global secara harmonis","Tujuannya yang diarahkan pada satu dimensi kecerdasan yaitu rasional","Konteks yang menghasilkan pengalaman belajarnya yang terbuka, fleksibel atau luwes, dan bervariasi"],ans:2},
+{id:84,q:"Delik yang berupa pelanggaran terhadap larangan menurut Undang-Undang yang terjadi karena melakukan sesuatu, disebut....",opts:["Delik formal","Delik material","Delik komisi","Delik omisi"],ans:2},
+{id:85,q:"Dalam model pembelajaran portofolio, ada beberapa langkah yang diperhatikan oleh siswa dalam mencari informasi di lapangan, yaitu sebagai berikut, kecuali....",opts:["Mengunjungi perpustakaan atau tempat-tempat lain untuk mendapatkan informasi dengan berbekal surat tugas","Menghubungi sumber-sumber informasi melalui telepon","Membuat janji dan mewawancarai orang (narasumber)","Meminta informasi secara paksa kepada narasumber karena waktu yang mendesak"],ans:3},
+{id:86,q:"Berkaitan dengan landasan pentingnya pendidikan nilai, bahwa mendidik orang hanya bertuju pada pikiran bukan moralnya, sama dengan mendidikkan keburukan kepada masyarakat, merupakan pandangan dari....",opts:["Roosevelt","Bill Honing","Lickona","Bloom"],ans:0},
+{id:87,q:"Menurut Piaget, tahapan domain kesadaran mengenai aturan, dimana aturan diterima sebagai hasil kesepakatan, yaitu pada usia....",opts:["0-2 tahun","2-8 tahun","8-12 tahun","12-20 tahun"],ans:2},
+{id:88,q:"Tujuan dilakukannya kegiatan refleksi adalah....",opts:["Siswa belajar menghindari kesalahan di masa yang akan datang","Siswa dilatih menilai temannya sendiri","Siswa dilatih dapat memberikan angka pada temannya","Siswa dilatih untuk saling berdebat"],ans:0},
+{id:89,q:"Kedalaman muatan kurikulum pada setiap mata pelajaran yang dituangkan dalam kompetensi yang harus dikuasai peserta didik sesuai dengan beban belajar yang tercantum dalam struktur kurikulum, mencerminkan bahwa PKn SD menganut prinsip....",opts:["Belajar sosial","Belajar perubahan perilaku","Belajar tuntas","Belajar kognitif"],ans:2},
+{id:90,q:"Potensi dasar mental manusia sebagai dorongan keinginan untuk membuktikan suatu kenyataan, disebut....",opts:["Sense of interest","Sense of curiosity","Sense of reality","Sense of inquiry"],ans:2},
+{id:91,q:"Warga negara adalah anggota dari sekelompok manusia yang hidup atau tinggal di wilayah hukum tertentu, merupakan pandangan dari....",opts:["Aristoteles","Plato","Turne","Descartes"],ans:2},
+{id:92,q:"Secara konseptual pendidikan nilai memiliki cakupan yang lebih luas daripada pendidikan moral karena moral lebih tertuju pada ....",opts:["Tata krama sosial","Persoalan baik dan buruk","Salah satu jenis nilai","Peraturan-peraturan"],ans:1},
+{id:93,q:"Menurut Esposito, demokrasi khas Indonesia yang berdasarkan atas prinsip-prinsip Ketuhanan, disebut....",opts:["Teodemokrasi","Teologi","Teokrasi","Demokrasi religius"],ans:0},
+{id:94,q:"Sebuah penilaian yang baik adalah penilaian yang dapat menggambarkan secara tepat dan keseluruhan kemampuan siswa, dan merupakan prinsip....",opts:["Objektif","Keterbukaan","Representatif","Keseksamaan"],ans:2},
+{id:95,q:"Dalam kurikulum 1994, istilah Pendidikan Moral Pancasila (PMP) diperbaiki menjadi ...",opts:["Pendidikan Kewarganegaraan Negara","Pendidikan Moral Negara","Pendidikan Kewarganegaraan","Pendidikan Pancasila dan Kewarganegaraan"],ans:3},
+{id:96,q:"Dalam melaksanakan kewajiban, salah satu aspek yang perlu diperhatikan adalah....",opts:["Aspek kemungkinan bahwa pihak yang berkewajiban sungguh mungkin dan mampu mengemban kewajibannya","Aspek perlindungan hukum yang melegalisir kedudukan pihak yang telah melaksanakan kewajibannya","Aspek pembatasan hukum yang membatasi agar pelaksanaan kewajiban jangan sampai kurang dari batas minimalnya","Aspek pengecualian status yang memuat pertimbangan dalam menghadapi pelaksanaan kewajiban yang tidak memadai"],ans:0},
+{id:97,q:"Setiap substansi PKn memiliki tuntutan pedagogis berupa pengalaman belajar yang diperlukan untuk....",opts:["Mencapai tujuan PKn","Memenuhi pesan moral PKn","Menggapai visi PKn","Melandasi PKn"],ans:1},
+{id:98,q:"Mata pelajaran Pendidikan Kewarganegaraan merupakan mata pelajaran yang memfokuskan pada....",opts:["Pembentukan warga negara yang memahami dan mampu melaksanakan hak-hak dan kewajibannya untuk menjadi warga negara Indonesia yang cerdas, terampil, dan berkarakter yang diamanatkan oleh Pancasila dan UUD 1945","Pewarisan nilai kepada warga negara agar memahami dan mampu melaksanakan hak-hak dan kewajibannya untuk menjadi warga negara Indonesia yang cerdas, terampil, dan berkarakter","Pendewasaan warga negara agar memahami dan mampu melaksanakan hak-hak dan kewajibannya sebagai warga negara Indonesia yang cerdas, terampil, dan berkarakter","Pengondisian warga negara secara sosial agar memahami dan mampu melaksanakan hak-hak dan kewajibannya untuk menjadi warga negara Indonesia yang cerdas, terampil, dan berkarakter"],ans:0},
+{id:99,q:"Model pembelajaran portofolio berbasis pada....",opts:["Alam","Masalah","Project","Kebijakan publik"],ans:3},
+{id:100,q:"Partisipasi politik adalah keterlibatan warga negara dalam kehidupan sistem politik yang disesuaikan dengan kemampuan yang dimiliki masing-masing warga negara, merupakan pandangan dari....",opts:["Huntington dan Nelson","Rush dan Althoff","Mac Andrew","Mas'oed"],ans:1},
+{id:101,q:"Alat penilaian yang tepat digunakan untuk sikap siswa, adalah sebagai berikut, kecuali....",opts:["Wawancara","Investasi","Kuesioner","Tes unjuk kerja"],ans:3},
+{id:102,q:"Langkah penyusunan tes kelas yang ke-2 (dua) menurut Gronlund adalah....",opts:["Determining the purpose of testing","Building a table of specification","Assembling the test","Using the results"],ans:1},
+{id:103,q:"Hakikat bidang studi PPKn adalah....",opts:["Program pendidikan yang berupaya menanamkan dan melestarikan nilai-nilai Pancasila","Melalui mata pelajaran PPKn siswa dapat menghafal dengan baik nilai-nilai Pancasila","Agar siswa dapat mempraktekkan nilai-nilai luhur tersebut dalam kehidupannya","Agar siswa mendasarkan perilakunya dengan nilai-nilai dan moral Pancasila"],ans:0},
+{id:104,q:"Pada orientasi relativis instrumental, berlaku prinsip take and give yang berarti ....",opts:["Hubungannya timbal-balik","Hubungan sebab-akibat","Perasaan takut terhadap akibat","Keinginan untuk mendapat imbalan"],ans:0},
+{id:105,q:"Pernyataan di bawah ini merupakan bentuk perilaku yang mendukung terwujudnya integrasi nasional, kecuali....",opts:["Setiap individu/kelompok berhasil mengisi kebutuhan satu sama lainnya baik yang bersifat materi maupun non materi","Tercapainya suatu konsensus mengenai norma-norma dan nilai-nilai sosial","Adanya keselarasan antara individu/kelompok tentang tujuan sosial yang ingin dicapai","Norma-norma yang berlaku dimasyarakat berubah-ubah"],ans:3},
+{id:106,q:"Negara menghormati dan memelihara bahasa daerah sebagai kekayaan budaya nasional, tercantum dalam UUD 1945 pasal....",opts:["31","32","33","34"],ans:1},
+{id:107,q:"Berdasarkan UU No. 7 tahun 1989, bahwa peradilan yang bertugas dan berwenang memeriksa perkara di tingkat pertama antara orang-orang yang beragama Islam di bidang perkawinan, kewarisan, wasiat, dan hibah serta wakaf dan shadaqah, adalah peradilan....",opts:["Agama","Umum","Militer","Tata usaha negara"],ans:0},
+{id:108,q:"Tari O Inanikeke berasal dari daerah....",opts:["Tapanuli","Sulawesi Utara","Jawa Barat","Jawa Tengah"],ans:1},
+{id:109,q:"Dampak teknologi manusia yang berkembang selama berabad-abad menghasilkan peradaban yang berbeda. Di wilayah pedalaman Kalimantan, lahan belum digarap, penduduknya jarang, hidupnya berpindah-pindah (nomaden). Hal tersebut merupakan latar belakang kemajemukan bangsa ditinjau dari aspek....",opts:["Historis","Geografis","Sosiologi dan kultural","Politis"],ans:1},
+{id:110,q:"Menurut Pasal 4 UU No. 8/1981 tentang UU Hukum Acara Pidana (KUHAP), penyelidik adalah....",opts:["Setiap pejabat polisi negara RI","Setiap Pengacara","Setiap Jaksa","Setiap Hakim"],ans:0},
+{id:111,q:"Cara yang digunakan guru dalam menjelaskan karakteristik bidang studi PPKn antara lain melalui pembelajaran yang mungkin terjadi, langkah tertentu dalam suatu pembelajaran termasuk aspek ....",opts:["Proses pembelajaran","Strategi pembelajaran","Metode pembelajaran","Teknik pembelajaran"],ans:2},
+{id:112,q:"Model pembelajaran dengan pemanduan sejumlah tema (topik) pembelajaran dari mata pelajaran yang berbeda tetapi esensinya sama dalam sebuah topik/tema tertentu, adalah model....",opts:["Webbed","Connected","Integrated","Fragmented"],ans:2},
+{id:113,q:"Berikut ini merupakan isi dari portofolio kelas, kecuali....",opts:["Peta","Grafik","Karya seni","Pernyataan lisan seorang guru"],ans:3},
+{id:114,q:"Keterkaitan antara PPKn dengan IPS terbentuk secara historis yang artinya ...",opts:["Pada awalnya PPKn merupakan bagian dari IPS","Menurut kurikulumnya materi pelajaran PPKn termasuk dalam IPS","Menurut sumber mata pelajaran PPKn bersumber dari IPS","Menurut materi pelajarannya PPKn memiliki kaitan erat dengan IPS"],ans:0},
+{id:115,q:"Ras Mongoloid mempunyai ciri fisik, yaitu....",opts:["Rambut keriting, bibir tebal, dan kulit hitam","Perawakan kecil, kulit sawo matang, dan rambut berombak","Rambut lurus atau ikal, muka agak bulat, kulit putih sampai sawo matang","Badan besar, warna kulit merah, dan bibir tebal"],ans:2},
+{id:116,q:"Hubungan PPKn dengan mata pelajaran lainnya terletak pada syarat-syarat umum yang diperlukan untuk mempelajari pelajaran dengan baik kepada murid, yang berupa ....",opts:["Didaktik","Metodik","Implikatif","Deduktif"],ans:0},
+{id:117,q:"Hak atas kebebasan pribadi, misalnya....",opts:["Memilih status kewarganegaraan","Persamaan di depan hukum","Perlindungan dari eksploitasi pekerjaan","Perlindungan terhadap penyiksaan"],ans:0},
+{id:118,q:"Dalam pembelajaran tematik terdapat beberapa hal yang perlu mendapat perhatian, kecuali....",opts:["Pembelajaran tematik dimaksudkan agar pelaksanaan kegiatan pembelajaran menjadi lebih bermakna dan utuh","Dalam pelaksanaan pembelajaran tematik perlu mempertimbangkan alokasi waktu setiap tema dan memperhitungkan banyak sedikitnya bahan di lingkungan","Usahakan pilihan tema yang terdekat dengan anak","Lebih mengutamakan tema daripada kompetensi dasar yang akan dicapai"],ans:3},
+{id:119,q:"Untuk menjelaskan penerapan konsep Wawasan Nusantara melalui contoh, guru perlu mengimplementasikannya dalam ....",opts:["Rencana dan sumber belajar","Media belajar-mengajar","Buku pelajaran wajib","Rencana pembelajaran"],ans:1},
+{id:120,q:"Piagam HAM yang lahir pada tanggal 10 Desember 1948 dinamakan....",opts:["Declaration of Independent","Bill of Right","Declaration of Universal Human Right","Universal Declaration of Human Right"],ans:3},
+{id:121,q:"Pendekatan emosional bertujuan untuk menggugah perasaan dan emosi siswa dalam memahami, menghayati dan meyakini nilai yang akan ditanamkan, sedangkan pendekatan rasional bertujuan untuk ....",opts:["Memberikan peranan kepada akal dalam memahami dan menerima kebenaran nilai tersebut","Melatih siswa untuk berpikir secara logis dalam menangani suatu masalah","Membekali siswa agar memiliki pengetahuan dan keterampilan","Melatih siswa untuk belajar bertanggungjawab baik dalam hidup bermasyarakat maupun bernegara"],ans:0},
+{id:122,q:"Terbiasa beribadah dengan rasa tulus ikhlas tanpa pamrih, selalu menyediakan diri untuk membantu orang lain, selalu merasa terpanggil untuk berbuat bila melihat sesuatu yang kurang sesuai, mengandung nilai....",opts:["Rasa memiliki","Setia","Rela berkorban","Pengabdian"],ans:3},
+{id:123,q:"Usaha pertahanan dan keamanan negara dilaksanakan melalui sistem pertahanan dan keamanan rakyat semesta dengan ketentuan, yaitu....",opts:["TNI dan POLRI sebagai kekuatan utama, dan rakyat sebagai kekuatan pendukung","TNI dan POLRI sebagai kekuatan pendukung dan rakyat sebagai kekuatan utama","TNI, POLRI dan rakyat sebagai kekuatan utama","TNI sebagai kekuatan utama, POLRI dan rakyat sebagai kekuatan pendukung"],ans:0},
+{id:124,q:"Untuk menjelaskan pengertian warganegara sesuai dengan sumbernya, seorang guru perlu menggunakan pendekatan ....",opts:["Interaktif","Komperatif","Normatif","Nominatif"],ans:2},
+{id:125,q:"Demokrasi sebagai salah satu bentuk pemerintahan, demokrasi sebagai suatu landasan pelaksanaan kekuasaan tertinggi ditangan rakyat, dan demokrasi adalah konsep republik sebagai bentuk pemerintahan yang murni, merupakan pandangan dari....",opts:["Udin S Winataputra","Achmad Sanusi","Miriam Budiarjo","Torres"],ans:3},
+{id:126,q:"Pernyataan di bawah ini yang merupakan tugas dan wewenang Komnas HAM dalam fungsi pemantauan adalah....",opts:["Mengkaji dan meneliti berbagai instrumen internasional HAM dengan tujuan memberikan saran-saran mengenai kemungkinan aksesi dan atau retifikasi","Pembahasan berbagai masalah yang berkaitan dengan perlindungan, penegakan, dan pemajuan HAM","Pemanggilan kepada pihak pengadu atau korban maupun pihak yang diadukan untuk dimintai dan didengar keterangannya","Penyebarluasan wawasan mengenai HAM kepada masyarakat"],ans:2},
+{id:127,q:"Persatuan Indonesia atau nasionalisme Indonesia telah berhasil mengikat bangsa Indonesia untuk merebut, mempertahankan, dan mengisi kemerdekaan. Rintisan awal terbentuknya rasa persatuan Indonesia diwujudkan dalam....",opts:["Keputusan Kongres Pemuda Indonesia","Proklamasi Kemerdekaan Indonesia","Sila Persatuan Indonesia","Pembukaan UUD 1945 alinea ketiga"],ans:0},
+{id:128,q:"Paham bangsa timbul karena persamaan perangai dan tingkah laku dalam memperjuangkan persatuan dan nasib yang sama, merupakan pandangan tentang nasionalisme menurut....",opts:["Joseph Ernest Renant","Otto Bauar","Dr. Hertz","L. Stoddard"],ans:1},
+{id:129,q:"Masih seringnya terjadi pelanggaran HAM di Indonesia disebabkan oleh....",opts:["Kondisi perekonomian masyarakat sebagian besar berada di bawah garis kemiskinan","Lemahnya upaya penegakan hukum","Tidak seimbangnya jumlah aparat keamanan","Tiadanya peraturan yang memberikan jaminan perlindungan HAM"],ans:1},
+{id:130,q:"Ancaman pidana yang memberatkan bagi pelaku perampokan antara lain diancam dalam KUHP pada Pasal 339, Pasal 354, Pasal 368 Jo Pasal 365 dan....",opts:["Pasal 355","Pasal 378","Pasal 395","Pasal 342"],ans:0},
+{id:131,q:"Setiap tindakan negara harus berdasarkan hukum yang telah diadakan terlebih dahulu yang harus ditaati juga oleh pemerintah atau aparatnya, hal ini merupakan salah satu ciri atau unsur negara hukum, yaitu....",opts:["Asas oportunis","Asas legalitas","Asas demokrasi","Asas ius sanguinis"],ans:1},
+{id:132,q:"Pendidikan demokrasi dilihat dari segi tujuan dan konteks merupakan....",opts:["Esensi pendidikan politik","Esensi Pendidikan Kewarganegaraan","Esensi dari upaya demokratisasi","Esensi pemerintahan yang menggunakan sistem demokrasi"],ans:0},
+{id:133,q:"Model pengembangan sikap demokratis dan bertanggung jawab yang dilakukan melalui pertemuan saling bertanya dan menjawab secara bergiliran, adalah strategi....",opts:["Pertemuan kelas berita baru","Cambuk bersiklus","Waktu untuk penghargaan","Pertemuan perumusan tujuan"],ans:1},
+{id:134,q:"Delik yang dianggap telah sepenuhnya terlaksana dengan dilakukannya suatu perbuatan yang dilarang dan diancam dengan hukuman oleh Undang-Undang disebut....",opts:["Delik formal","Delik material","Delik komisi","Delik omisi"],ans:0},
+{id:135,q:"Dalam mengumpulkan berbagai informasi yang diperlukan siswa, sebaiknya orang yang membantunya tidak....",opts:["Menyurati atau menelepon","Membuat ilustrasi","Membuat grafik","Menuliskan bahan-bahan yang akan disajikan dalam portofolio"],ans:3},
+{id:136,q:"Bandul telah berayun kembali dari ide romantika yang memandang bahwa semua nilai kemasyarakatan adalah ancaman. Para pendidik telah lama mengikuti masa kegilaan itu, yang pada akhirnya berujung pada peserta didik ethically illiterate. Merupakan pandangan tentang pendidikan moral menurut....",opts:["Honing","Bloom","Lickona","Jean Piaget"],ans:0},
+{id:137,q:"Menurut Piaget, tahapan pada domain kesadaran mengenai aturan pada usia 8-12 tahun akan berperilaku, yaitu....",opts:["Pada usia ini aturan dirasakan sebagai hal yang tidak bersifat memaksa","Pada usia ini aturan disikapi sebagai hal yang bersifat sakral dan diterima tanpa pemikiran","Pada usia ini aturan diterima sebagai hal kesepakatan","Pada usia ini aturan dilaksanakan sebagai hal yang hanya bersifat motorik saja"],ans:2},
+{id:138,q:"Kelompok penyaji saat penyajian dapat berdialog dengan....",opts:["Moderator","Pemimpin lomba","Pembawa acara","Juri"],ans:3},
+{id:139,q:"Tujuan PKn di SD yang memiliki perilaku sosial-psikologis dan kultural-kosmopolitan adalah....",opts:["Berpikir secara kritis, rasional, dan kreatif dalam menanggapi isu kewarganegaraan","Berpartisipasi secara aktif dan bertanggung jawab, dan bertindak secara cerdas dalam kegiatan bermasyarakat, berbangsa, dan bernegara, serta anti korupsi","Berkembang secara positif dan demokratis untuk membentuk diri berdasarkan karakter-karakter masyarakat Indonesia agar dapat hidup bersama dengan bangsa lainnya","Berinteraksi dengan bangsa-bangsa lain dalam percaturan dunia secara langsung atau tidak langsung dengan memanfaatkan teknologi informasi dan komunikasi"],ans:2},
+{id:140,q:"Setiap manusia pasti mempunyai berbagai keinginan untuk diwujudkan dalam kehidupannya. Betapa pentingnya minat atau keinginan ini sebagai salah satu potensi dasar manusia. Hal tersebut merupakan potensi dasar mental, yaitu dorongan ingin....",opts:["Tahu (sense of curiosity)","Membuktikan kenyataan (sense of reality)","Menyelidiki (sense of inquiry)","Menemukan sendiri (sense of discovery)"],ans:3},
+{id:141,q:"Seorang ahli yang mendefinisikan warga negara sebagai anggota sekelompok manusia yang hidup atau tinggal di wilayah hukum tertentu adalah....",opts:["Aristoteles","Plato","Turne","Ricey"],ans:2},
+{id:142,q:"Seorang guru PKn SD mengajar materi kasih sayang dengan cara memberi contoh figur seorang yang dipandang arif bijaksana, disiplin dan sebagainya. Strategi guru tersebut menggunakan pendekatan ....",opts:["Peranan moral","Perkembangan moral","Teladan","Transmisi nilai bebas terkesan"],ans:2},
+{id:143,q:"Manusia sebagai homo religius bermakna bahwa....",opts:["Makhluk yang beragama, meyakini kekuasaan Tuhan","Makhluk yang mengejar keselamatan","Makhluk yang mengejar kehidupan yang damai dan sejahtera","Makhluk yang terikat dan percaya terhadap kekuatan-kekuatan gaib"],ans:0},
+{id:144,q:"Melalui tujuan penilaian (evaluasi) dalam PPKn akan diperoleh data seorang siswa tentang....",opts:["Kemampuan dalam mata pelajaran tertentu","Kepribadian","Motivasi belajarnya","Kemajuan belajarnya"],ans:3},
+{id:145,q:"Berikut ini merupakan persamaan antara PPKn dengan Pendidikan Kewarganegaraan dan Pendidikan Pancasila, yaitu sama-sama mengarahkan perhatian pada ....",opts:["Moral","Hak warganegara","Status warganegara","Kewajiban warganegara"],ans:0},
+{id:146,q:"Kekuasaan atau wewenang untuk melaksanakan hak atau menggunakan hak merupakan aspek....",opts:["Kekuatan","Perlindungan hukum","Pembatasan hukum","Pembelaan hukum"],ans:1},
+{id:147,q:"PKn merupakan mata pelajaran dengan visi utama sebagai pendidikan demokrasi yang bersifat multidimensional. Alasannya antara lain sebagai berikut, kecuali....",opts:["Materi PKn adalah konsep-konsep nilai Pancasila dan UUD 45 beserta dinamika perwujudan dalam kehidupan masyarakat negara Indonesia","Sasaran belajar akhir PKn adalah perwujudan nilai-nilai tersebut dalam perilaku nyata kehidupan sehari-hari","Proses pembelajarannya menuntut terlibatnya emosional, intelektual, dan sosial dari peserta didik dan guru sehingga nilai-nilai itu bukan hanya dipahami tetapi dihayati dan dilaksanakan","Dengan belajar PKn diharapkan siswa mampu memiliki pengetahuan tentang hukum yang lebih kompleks"],ans:3},
+{id:148,q:"Substansi mata pelajaran IPA dan IPS pada SD/MI merupakan....",opts:["IPA Terpadu dan IPS Terpadu","IPA dan IPS Terpadu","IPA merupakan bagian dari IPS","IPS merupakan bagian dari IPA"],ans:0},
+{id:149,q:"Portofolio penilaian merupakan sebuah laporan tentang proses belajar siswa, sebuah kumpulan hasil kerja yang menunjukkan kepada siswa atau orang lain tentang hasil kerja siswa yang telah dicapai dalam satu atau lebih bidang, merupakan pandangan dari....",opts:["Nurani Rustaman","Azis Wahab","Nu'man Somantri","Kosasih Jahiri"],ans:1},
+{id:150,q:"Ada 3 unsur yang harus dipenuhi untuk dapat dikatakan warga negara berpartisipasi dalam kegiatan berbangsa, bernegara, dan berpemerintahan yaitu, kecuali....",opts:["Ada rasa kesukarelaan (tanpa paksaan)","Ada keterlibatan secara emosional","Memperoleh manfaat secara langsung maupun tidak langsung dari keterlibatannya","Loyalitas terhadap partai"],ans:3}
+];
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+let qs=[],cur=0,ans={},phase="start",revIdx=0;
+
+function render(){
+  const root=document.getElementById("root");
+  if(phase==="start"){
+    root.innerHTML=`
+    <div class="start-screen">
+      <div class="start-card">
+        <div class="start-icon"><i class="ti ti-books" aria-hidden="true"></i></div>
+        <h1 class="start-title">SPGK4203</h1>
+        <p class="start-sub">Pembelajaran PKn di Sekolah Dasar<br>Kuis latihan soal interaktif</p>
+        <div class="pill"><i class="ti ti-list-numbers" aria-hidden="true"></i> 150 soal &nbsp;·&nbsp; <i class="ti ti-shuffle" aria-hidden="true"></i> diacak otomatis</div>
+        <button class="btn-primary" onclick="startQuiz()"><i class="ti ti-player-play" aria-hidden="true"></i> &nbsp;Mulai Kuis</button>
+      </div>
+    </div>`;
+  }
+  else if(phase==="quiz"){
+    const q=qs[cur];
+    const userAns=ans[q.id];
+    const hasAnswered=userAns!==undefined;
+    const answered=Object.keys(ans).length;
+    const total=qs.length;
+    const pct=Math.round((answered/total)*100);
+    const allDone=answered===total;
+    const start=Math.max(0,Math.min(cur-3,total-7));
+    let dots="";
+    for(let i=start;i<Math.min(start+7,total);i++){
+      const q2=qs[i];
+      const a2=ans[q2.id];
+      const isCur=i===cur;
+      let dotCls = "mn-dot";
+      
+      if(a2 !== undefined) {
+         if(a2 === q2.ans) dotCls += " correct-dot";
+         else dotCls += " wrong-dot";
+      }
+      if(isCur) dotCls += " cur";
+
+      dots+=`<button class="${dotCls}" onclick="jumpTo(${i})">${i+1}</button>`;
+    }
+    
+    let opts="";
+    q.opts.forEach((o,idx)=>{
+      const isCorrectAns = idx === q.ans;
+      const isUserPick = idx === userAns;
+      
+      let cls = "opt-btn";
+      let onClickAttr = hasAnswered ? "" : `onclick="pick(${q.id},${idx})"`;
+      let tag = "";
+      
+      if(hasAnswered) {
+        if(isCorrectAns) {
+          cls += " is-correct";
+          tag = '<div class="rev-tag correct" style="margin-top:6px"><i class="ti ti-circle-check"></i> Jawaban Benar</div>';
+        } else if(isUserPick) {
+          cls += " is-wrong";
+          tag = '<div class="rev-tag wrong" style="margin-top:6px"><i class="ti ti-circle-x"></i> Jawaban Kamu Salah</div>';
+        } else {
+          cls += " is-disabled";
+        }
+      }
+
+      opts+=`<button class="${cls}" ${onClickAttr}>
+        <span class="opt-label">${LABELS[idx]}</span>
+        <div>
+          <div class="opt-text">${o}</div>
+          ${tag}
+        </div>
+      </button>`;
+    });
+    
+    // Proses memunculkan kotak penjelasan jika sudah menjawab
+    let expBox = "";
+    if(hasAnswered) {
+      // Jika 'exp' tersedia di soal, gunakan teks itu. Jika belum ada, beri tahu saja pilihan jawaban yang benar.
+      const explanationText = q.exp ? q.exp : `Jawaban yang benar adalah <b>${LABELS[q.ans]}. ${q.opts[q.ans]}</b>`;
+      expBox = `
+        <div class="explanation-box">
+          <div class="explanation-title"><i class="ti ti-bulb" aria-hidden="true"></i> Penjelasan</div>
+          <p>${explanationText}</p>
+        </div>
+      `;
+    }
+    
+    root.innerHTML=`
+    <div class="quiz-wrap">
+      <div class="quiz-header">
+        <div class="hdr-row">
+          <div class="hdr-info">Soal <b>${cur+1}</b> / ${total} &nbsp;—&nbsp; Terjawab <b>${answered}</b></div>
+          <button class="submit-btn ${allDone?"done":""}" onclick="submitQuiz()">${allDone?"Kumpulkan ✓":"Kumpulkan"}</button>
+        </div>
+        <div class="prog-bar"><div class="prog-fill ${allDone?"done":""}" style="width:${pct}%"></div></div>
+      </div>
+      <div class="quiz-body">
+        <div class="q-card">
+          <div class="q-num">Soal ${cur+1}</div>
+          <p class="q-text">${q.q}</p>
+        </div>
+        <div class="opts">${opts}</div>
+        ${expBox}
+      </div>
+      <div class="nav-bar">
+        <div class="nav-inner">
+          <button class="nav-btn" onclick="nav(-1)" ${cur===0?"disabled":""}>← Prev</button>
+          <div class="mini-nav">${dots}</div>
+          <button class="nav-btn" onclick="nav(1)" ${cur===total-1?"disabled":""}>Next →</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  else if(phase==="result"){
+    let correct=0,wrong=0,skip=0;
+    qs.forEach(q=>{const a=ans[q.id];if(a===undefined)skip++;else if(a===q.ans)correct++;else wrong++;});
+    const score=Math.round((correct/qs.length)*100);
+    const info=score>=90?{l:"Luar biasa! Sempurna!",c:"#51CF66"}:score>=80?{l:"Sangat baik!",c:"#4DABF7"}:score>=70?{l:"Cukup baik, terus belajar!",c:"#FCC419"}:score>=60?{l:"Perlu ditingkatkan",c:"#FF922B"}:{l:"Tetap semangat belajar!",c:"#FA5252"};
+    root.innerHTML=`
+    <div class="result-screen">
+      <div class="result-card">
+        <h2 style="font-size:20px;font-weight:600;color:var(--color-text-primary);margin-bottom:8px">Hasil Kuis</h2>
+        <p class="grade-label" style="color:${info.c}">${info.l}</p>
+        <div class="score-big" style="color:${info.c}">${score}</div>
+        <div class="score-label">nilai dari 100</div>
+        <div class="stats-grid">
+          <div class="stat-box correct"><div class="stat-n">${correct}</div><div class="stat-l"><i class="ti ti-circle-check" aria-hidden="true"></i> Benar</div></div>
+          <div class="stat-box wrong"><div class="stat-n">${wrong}</div><div class="stat-l"><i class="ti ti-circle-x" aria-hidden="true"></i> Salah</div></div>
+          <div class="stat-box skip"><div class="stat-n">${skip}</div><div class="stat-l"><i class="ti ti-minus-circle" aria-hidden="true"></i> Kosong</div></div>
+        </div>
+        <button class="btn-primary" onclick="startQuiz()"><i class="ti ti-refresh" aria-hidden="true"></i> &nbsp;Ulangi Kuis (Acak Ulang)</button>
+      </div>
+    </div>`;
+  }
+}
+
+function startQuiz(){qs=shuffle(Q);cur=0;ans={};phase="quiz";render(); window.scrollTo(0,0);}
+function pick(id,val){
+  if(ans[id] !== undefined) return;
+  ans[id]=val;
+  render();
+}
+function nav(d){cur=Math.max(0,Math.min(qs.length-1,cur+d));render(); window.scrollTo(0,0);}
+function jumpTo(i){cur=i;render(); window.scrollTo(0,0);}
+function submitQuiz(){
+  const answered=Object.keys(ans).length;
+  const remaining=qs.length-answered;
+  if(remaining>0){if(!confirm(`Masih ada ${remaining} soal belum dijawab. Yakin kumpulkan sekarang?`))return;}
+  phase="result";render(); window.scrollTo(0,0);
+}
+
+render();
+</script>
+</body>
+</html>
